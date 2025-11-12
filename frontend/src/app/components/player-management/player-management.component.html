@@ -1,0 +1,100 @@
+<div class="player-management-container">
+  <div class="header">
+    <h1>Player Management</h1>
+    <button (click)="toggleAddForm()" class="btn btn-primary">
+      {{ showAddForm ? 'Cancel' : 'Add New Player' }}
+    </button>
+  </div>
+
+  <div *ngIf="showAddForm" class="add-player-form">
+    <h2>{{ editingPlayer ? 'Edit Player' : 'Add New Player' }}</h2>
+    
+    <div class="form-group">
+      <label>Friendly Name *</label>
+      <input 
+        type="text" 
+        [(ngModel)]="newPlayer.FriendlyName" 
+        [readonly]="!!editingPlayer"
+        class="form-control"
+        placeholder="Enter player name"
+      >
+    </div>
+
+    <div class="payment-types-section">
+      <h3>Payment Types</h3>
+      <div class="add-payment-type">
+        <input 
+          type="text" 
+          [(ngModel)]="newPaymentType.Name" 
+          class="form-control"
+          placeholder="Payment method name"
+        >
+        <input 
+          type="text" 
+          [(ngModel)]="newPaymentType.ID" 
+          class="form-control"
+          placeholder="Payment method ID"
+        >
+        <button (click)="addPaymentType()" class="btn btn-secondary">Add</button>
+      </div>
+
+      <div *ngIf="newPlayer.PaymentTypes.length > 0" class="payment-types-list">
+        <div *ngFor="let pt of newPlayer.PaymentTypes; let i = index" class="payment-type-item">
+          <span>{{ pt.Name }} ({{ pt.ID }})</span>
+          <button (click)="removePaymentType(i)" class="btn btn-danger btn-sm">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button (click)="cancelEdit()" class="btn btn-secondary">Cancel</button>
+      <button 
+        (click)="editingPlayer ? updatePlayer() : createPlayer()" 
+        class="btn btn-primary"
+      >
+        {{ editingPlayer ? 'Update' : 'Create' }} Player
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading players...</div>
+
+  <div *ngIf="!loading && players.length === 0" class="empty-state">
+    <p>No players found. Add your first player to get started!</p>
+  </div>
+
+  <div *ngIf="!loading && players.length > 0" class="players-list">
+    <div *ngFor="let player of players" class="player-card">
+      <div class="player-header">
+        <h2>{{ player.FriendlyName }}</h2>
+        <button (click)="editPlayer(player)" class="btn btn-secondary btn-sm">Edit</button>
+      </div>
+      
+      <div class="player-stats">
+        <p><strong>Games Played:</strong> {{ player.NumberOfGamesPlayed }}</p>
+        <p><strong>Total Dues:</strong> ${{ player.TotalAmountOfDues }}</p>
+        <p><strong>Total Wins:</strong> ${{ player.TotalAmountOfWins }}</p>
+        <p><strong>Number of Wins:</strong> {{ player.TotalNumberofWins }}</p>
+        <p><strong>Net Winnings:</strong> 
+          <span [class.positive]="player.NetWinnings() >= 0" 
+                [class.negative]="player.NetWinnings() < 0">
+            ${{ player.NetWinnings() }}
+          </span>
+        </p>
+      </div>
+
+      <div *ngIf="player.AliasesUsed.length > 0" class="aliases">
+        <strong>Aliases:</strong>
+        <span *ngFor="let alias of player.AliasesUsed" class="alias-tag">{{ alias }}</span>
+      </div>
+
+      <div *ngIf="player.PaymentTypes.length > 0" class="payment-types">
+        <strong>Payment Types:</strong>
+        <span *ngFor="let pt of player.PaymentTypes" class="payment-type-tag">
+          {{ pt.Name }} ({{ pt.ID }})
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+

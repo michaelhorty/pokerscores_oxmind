@@ -1,0 +1,62 @@
+<div class="create-game-container">
+  <h1>Create New Game</h1>
+  
+  <form (ngSubmit)="onSubmit()" class="game-form">
+    <div class="form-group">
+      <label for="name">Game Name *</label>
+      <input 
+        type="text" 
+        id="name" 
+        [(ngModel)]="game.NameOfGame" 
+        name="name" 
+        required
+        class="form-control"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="datetime">Date & Time *</label>
+      <input 
+        type="datetime-local" 
+        id="datetime" 
+        [(ngModel)]="game.DateTimeOfGame" 
+        name="datetime" 
+        required
+        class="form-control"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="payAmount">Pay Amount ($) *</label>
+      <input 
+        type="number" 
+        id="payAmount" 
+        [(ngModel)]="game.PayAmount" 
+        name="payAmount" 
+        min="0" 
+        step="0.01"
+        required
+        class="form-control"
+      >
+    </div>
+
+    <div class="form-group">
+      <label class="checkbox-label">
+        <input 
+          type="checkbox" 
+          [(ngModel)]="game.WTA" 
+          name="wta"
+        >
+        Winner Takes All (WTA)
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" (click)="cancel()" class="btn btn-secondary">Cancel</button>
+      <button type="submit" [disabled]="loading" class="btn btn-primary">
+        {{ loading ? 'Creating...' : 'Create Game' }}
+      </button>
+    </div>
+  </form>
+</div>
+

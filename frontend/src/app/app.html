@@ -1,0 +1,16 @@
+<div class="app-container">
+  <nav class="navbar">
+    <div class="nav-content">
+      <h1 class="nav-title">Poker Scores</h1>
+      <div class="nav-links">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Games</a>
+        <a routerLink="/players" routerLinkActive="active">Players</a>
+        <a routerLink="/reports" routerLinkActive="active">Reports</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>

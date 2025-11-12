@@ -1,0 +1,32 @@
+<div class="game-list-container">
+  <div class="header">
+    <h1>Active Poker Games</h1>
+    <a routerLink="/games/new" class="btn btn-primary">Create New Game</a>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading games...</div>
+
+  <div *ngIf="!loading && activeGames.length === 0" class="empty-state">
+    <p>No active games. Create your first game to get started!</p>
+  </div>
+
+  <div *ngIf="!loading && activeGames.length > 0" class="games-grid">
+    <div *ngFor="let game of activeGames" class="game-card">
+      <div class="game-header">
+        <h2>{{ game.NameOfGame }}</h2>
+        <span class="game-date">{{ game.DateTimeOfGame | date:'short' }}</span>
+      </div>
+      <div class="game-info">
+        <p><strong>Pay Amount:</strong> ${{ game.PayAmount }}</p>
+        <p><strong>Players:</strong> {{ game.Players.length }}</p>
+        <p><strong>WTA:</strong> {{ game.WTA ? 'Yes' : 'No' }}</p>
+        <p><strong>Status:</strong> {{ game.PaymentsFinalized ? 'Finalized' : 'Active' }}</p>
+      </div>
+      <div class="game-actions">
+        <a [routerLink]="['/games', game.Id]" class="btn btn-secondary">View/Edit</a>
+        <button (click)="deleteGame(game.Id, game.NameOfGame)" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,154 @@
+<div class="game-detail-container" *ngIf="game">
+  <div class="header">
+    <h1>{{ game.NameOfGame }}</h1>
+    <a routerLink="/" class="btn btn-secondary">Back to Games</a>
+  </div>
+
+  <div class="game-info-section">
+    <div class="info-card">
+      <h3>Game Information</h3>
+      <p><strong>Date & Time:</strong> {{ game.DateTimeOfGame | date:'short' }}</p>
+      <p><strong>Pay Amount:</strong> ${{ game.PayAmount }}</p>
+      <p><strong>WTA:</strong> {{ game.WTA ? 'Yes' : 'No' }}</p>
+      <p><strong>Status:</strong> {{ game.PaymentsFinalized ? 'Finalized' : 'Active' }}</p>
+    </div>
+  </div>
+
+  <div class="players-section">
+    <div class="section-header">
+      <h2>Players ({{ game.Players.length }})</h2>
+      <button 
+        *ngIf="!game.PaymentsFinalized" 
+        (click)="toggleAddPlayerForm()" 
+        class="btn btn-primary"
+      >
+        {{ showAddPlayerForm ? 'Cancel' : 'Add Player' }}
+      </button>
+    </div>
+
+    <div *ngIf="showAddPlayerForm && !game.PaymentsFinalized" class="add-player-form">
+      <select [(ngModel)]="selectedPlayerName" class="form-control">
+        <option value="">Select Player</option>
+        <option *ngFor="let player of availablePlayers" [value]="player.FriendlyName">
+          {{ player.FriendlyName }}
+        </option>
+      </select>
+
+      <div *ngIf="selectedPlayerName">
+        <label>Use Alias:</label>
+        <select [(ngModel)]="selectedAlias" class="form-control">
+          <option [value]="selectedPlayerName">{{ selectedPlayerName }} (Default)</option>
+          <option *ngFor="let alias of getPlayerAliases(selectedPlayerName).slice(1)" [value]="alias">
+            {{ alias }}
+          </option>
+        </select>
+        <label>Or Enter New Alias:</label>
+        <input type="text" [(ngModel)]="newAlias" class="form-control" placeholder="New alias">
+      </div>
+
+      <button (click)="addPlayer()" [disabled]="!selectedPlayerName" class="btn btn-primary">
+        Add to Game
+      </button>
+    </div>
+
+    <div class="players-list">
+      <div *ngFor="let gamePlayer of getSortedPlayers()" class="player-card">
+        <div class="player-header">
+          <h3>{{ gamePlayer.Alias || gamePlayer.PlayerName }}</h3>
+          <button 
+            *ngIf="!game.PaymentsFinalized" 
+            (click)="removePlayer(gamePlayer.PlayerId)" 
+            class="btn btn-danger btn-sm"
+          >
+            Remove
+          </button>
+        </div>
+
+        <div class="player-details">
+          <div class="detail-row">
+            <label>Place:</label>
+            <select 
+              *ngIf="!game.PaymentsFinalized"
+              [value]="gamePlayer.Place || ''" 
+              (change)="setPlayerPlace(gamePlayer, +$any($event.target).value)"
+              class="form-control-sm"
+            >
+              <option value="">Not Set</option>
+              <option *ngFor="let i of [].constructor(game.Players.length); let idx = index" [value]="idx + 1">
+                {{ idx + 1 }}
+              </option>
+            </select>
+            <span *ngIf="game.PaymentsFinalized">{{ gamePlayer.Place || 'N/A' }}</span>
+          </div>
+
+          <div class="detail-row">
+            <label>Dues:</label>
+            <span>${{ gamePlayer.WinningsInfo.Dues }}</span>
+          </div>
+
+          <div class="detail-row">
+            <label>Won:</label>
+            <input 
+              *ngIf="!game.PaymentsFinalized"
+              type="number" 
+              [value]="gamePlayer.WinningsInfo.Won" 
+              (change)="updatePlayerWinnings(gamePlayer, +$any($event.target).value)"
+              class="form-control-sm"
+              step="0.01"
+            >
+            <span *ngIf="game.PaymentsFinalized">${{ gamePlayer.WinningsInfo.Won }}</span>
+          </div>
+
+          <div class="detail-row">
+            <label>Net:</label>
+            <span [class.positive]="gamePlayer.WinningsInfo.Net() >= 0" 
+                  [class.negative]="gamePlayer.WinningsInfo.Net() < 0">
+              ${{ gamePlayer.WinningsInfo.Net() }}
+            </span>
+          </div>
+
+          <div class="detail-row">
+            <label>
+              <input 
+                type="checkbox" 
+                [checked]="gamePlayer.WinningsInfo.Paid" 
+                (change)="togglePaid(gamePlayer)"
+                [disabled]="game.PaymentsFinalized"
+              >
+              Paid
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!game.PaymentsFinalized" class="finalize-section">
+    <button (click)="showPaymentRules = !showPaymentRules" class="btn btn-secondary">
+      {{ showPaymentRules ? 'Hide' : 'Show' }} Custom Payment Rules
+    </button>
+
+    <div *ngIf="showPaymentRules" class="payment-rules">
+      <h3>Custom Payment Rules (%)</h3>
+      <div class="form-group">
+        <label>1st Place:</label>
+        <input type="number" [(ngModel)]="customPaymentRules.firstPlace" class="form-control" min="0" max="100">
+      </div>
+      <div class="form-group">
+        <label>2nd Place:</label>
+        <input type="number" [(ngModel)]="customPaymentRules.secondPlace" class="form-control" min="0" max="100">
+      </div>
+      <div class="form-group">
+        <label>3rd Place:</label>
+        <input type="number" [(ngModel)]="customPaymentRules.thirdPlace" class="form-control" min="0" max="100">
+      </div>
+    </div>
+
+    <button (click)="finalizeGame()" class="btn btn-success btn-large">
+      End Game & Finalize Payments
+    </button>
+  </div>
+</div>
+
+<div *ngIf="loading" class="loading">Loading game...</div>
+

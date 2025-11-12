@@ -1,0 +1,137 @@
+<div class="reports-container">
+  <h1>Game Reports</h1>
+
+  <div class="report-tabs">
+    <button 
+      (click)="setReportType('players')" 
+      [class.active]="reportType === 'players'"
+      class="tab-btn"
+    >
+      Player Statistics
+    </button>
+    <button 
+      (click)="setReportType('games')" 
+      [class.active]="reportType === 'games'"
+      class="tab-btn"
+    >
+      Game History
+    </button>
+  </div>
+
+  <!-- Player Statistics Report -->
+  <div *ngIf="reportType === 'players'" class="report-section">
+    <h2>Aggregated Player Statistics</h2>
+    <div *ngIf="loading" class="loading">Loading report...</div>
+    
+    <div *ngIf="!loading && playerReport.length === 0" class="empty-state">
+      <p>No player data available.</p>
+    </div>
+
+    <div *ngIf="!loading && playerReport.length > 0" class="report-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Player Name</th>
+            <th>Games Played</th>
+            <th>Total Dues</th>
+            <th>Total Wins</th>
+            <th>Number of Wins</th>
+            <th>Net Winnings</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let player of playerReport">
+            <td>{{ player.FriendlyName }}</td>
+            <td>{{ player.GamesPlayed || player.NumberOfGamesPlayed }}</td>
+            <td>${{ player.TotalDues || player.TotalAmountOfDues }}</td>
+            <td>${{ player.TotalWins || player.TotalAmountOfWins }}</td>
+            <td>{{ player.NumberOfWins || player.TotalNumberofWins }}</td>
+            <td [class.positive]="player.NetWinnings >= 0" 
+                [class.negative]="player.NetWinnings < 0">
+              ${{ player.NetWinnings }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Game History Report -->
+  <div *ngIf="reportType === 'games'" class="report-section">
+    <h2>Game History</h2>
+    
+    <div class="date-filter">
+      <label>Date From:</label>
+      <input type="date" [(ngModel)]="dateFrom" class="form-control">
+      <label>Date To:</label>
+      <input type="date" [(ngModel)]="dateTo" class="form-control">
+      <button (click)="applyDateFilter()" class="btn btn-primary">Apply Filter</button>
+      <button (click)="clearDateFilter()" class="btn btn-secondary">Clear</button>
+    </div>
+
+    <div *ngIf="loading" class="loading">Loading games...</div>
+    
+    <div *ngIf="!loading && gameHistory.length === 0" class="empty-state">
+      <p>No games found in history.</p>
+    </div>
+
+    <div *ngIf="!loading && gameHistory.length > 0" class="games-list">
+      <div *ngFor="let game of gameHistory" class="game-item" (click)="viewGameDetail(game.Id)">
+        <div class="game-header">
+          <h3>{{ game.NameOfGame }}</h3>
+          <span class="game-date">{{ game.DateTimeOfGame | date:'short' }}</span>
+        </div>
+        <div class="game-info">
+          <span>Players: {{ game.Players.length }}</span>
+          <span>Pay Amount: ${{ game.PayAmount }}</span>
+          <span>WTA: {{ game.WTA ? 'Yes' : 'No' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Detail Report -->
+  <div *ngIf="reportType === 'game-detail' && gameReport" class="report-section">
+    <div class="report-header">
+      <button (click)="setReportType('games')" class="btn btn-secondary">Back to History</button>
+      <h2>{{ gameReport.game.NameOfGame }}</h2>
+    </div>
+
+    <div class="game-detail-info">
+      <p><strong>Date & Time:</strong> {{ gameReport.game.DateTimeOfGame | date:'short' }}</p>
+      <p><strong>Pay Amount:</strong> ${{ gameReport.game.PayAmount }}</p>
+      <p><strong>WTA:</strong> {{ gameReport.game.WTA ? 'Yes' : 'No' }}</p>
+    </div>
+
+    <div class="report-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Player Name</th>
+            <th>Alias</th>
+            <th>Place</th>
+            <th>Dues</th>
+            <th>Won</th>
+            <th>Net</th>
+            <th>Paid</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let player of gameReport.players">
+            <td>{{ player.PlayerName }}</td>
+            <td>{{ player.Alias }}</td>
+            <td>{{ player.Place || 'N/A' }}</td>
+            <td>${{ player.Dues }}</td>
+            <td>${{ player.Won }}</td>
+            <td [class.positive]="player.Net >= 0" 
+                [class.negative]="player.Net < 0">
+              ${{ player.Net }}
+            </td>
+            <td>{{ player.Paid ? 'Yes' : 'No' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
